@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMP AI</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        #chat-container {
+            width: 400px;
+            background-color: #111;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,255,255,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #0ff;
+            margin-bottom: 15px;
+        }
+        #messages {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #333;
+            padding: 10px;
+            margin-bottom: 10px;
+            background-color: #222;
+            border-radius: 5px;
+        }
+        .message { margin: 5px 0; }
+        .user { color: #0f0; }
+        .bot { color: #0ff; }
+        input[type="text"] {
+            width: 75%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            margin-right: 5px;
+        }
+        button {
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #0ff;
+            color: #000;
+            cursor: pointer;
+        }
+        button:hover { background-color: #0cc; }
+    </style>
+</head>
+<body>
+    <div id="chat-container">
+        <h1>EMP AI</h1>
+        <div id="messages"></div>
+        <input type="text" id="userInput" placeholder="ඔයාගේ ප්‍රශ්නය මෙහි ටයිප් කරන්න">
+        <button onclick="sendMessage()">GO</button>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById('messages');
+        let chatHistory = []; // Chat context එක save කරගන්න array එක
+
+        async function sendMessage() {
+            const userInput = document.getElementById('userInput').value;
+            if(!userInput) return;
+
+            addMessage(userInput, 'user');
+
+            // Chat history එකට user message එක add කරනවා
+            chatHistory.push({ role: "user", content: userInput });
+            document.getElementById('userInput').value = '';
+
+            const botResponse = await getBotResponse(chatHistory);
+            addMessage(botResponse, 'bot');
+
+            // Chat history එකට bot response add කරනවා
+            chatHistory.push({ role: "assistant", content: botResponse });
+        }
+
+        function addMessage(message, type) {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', type);
+            msgDiv.textContent = message;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        async function getBotResponse(history) {
+            const apiKey = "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"; // ඔබේ API key
+
+            try {
+                const response = await fetch("https://api.openai.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${apiKey}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o-mini",
+                        messages: history
+                    })
+                });
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error(error);
+                return "AI response එක ලබාගන්න බෑ, පසුව නැවත උත්සහ කරන්න.";
+            }
+        }
+    </script>
+</body>
+</html>
